@@ -4,17 +4,27 @@ import { useState } from "react";
 const Calc = () => {
   const [result, setResult] = useState("");
   const [isCalculated, setIsCalculated] = useState(false);
-
+  const maxLength = 14;
   // const handleClick = (e) => {
   //   setResult(result.concat(e.target.value));
   // };
   // const handleClick = (e) => {
   //   setResult(result + e.target.value);
   // };
+  const formatNumber = (value) => {
+    if (value === "" || value === "Error") return value;
 
+    // Do not format while typing an expression
+    if (/[+\-*/]/.test(value)) return value;
+
+    return Number(value).toLocaleString();
+  };
   const handleClick = (e) => {
     const value = e.target.value;
     const isOperator = "+-*/".includes(value);
+
+    // Block input if max length reached (except operators after calculation)
+    if (!isCalculated && result.length >= maxLength) return;
     // After calculation:
     // - operator → continue calculation
     // - number → start fresh
@@ -47,8 +57,9 @@ const Calc = () => {
   const calculate = () => {
     try {
       if (!result) return;
-      setResult(eval(result).toString());
-      setIsCalculated(true); // mark result as final
+      const calcResult = eval(result).toString();
+      setResult(calcResult.slice(0, maxLength));
+      setIsCalculated(true);
     } catch {
       setResult("Error");
       setIsCalculated(true);
@@ -75,7 +86,7 @@ const Calc = () => {
           <input
             className="w-[336px] text-right text-4xl p-4 m m-2 rounded-lg "
             type="text"
-            value={result || "0"}
+            value={formatNumber(result) || "0"}
             placeholder="0"
           />
         </div>
